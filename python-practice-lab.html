@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Script Practice Lab</title>
+
+  <script src="https://cdn.jsdelivr.net/pyodide/v314.0.3/full/pyodide.js"></script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #172033;
+      --panel-light: #22304a;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --success: #4ade80;
+      --warning: #facc15;
+      --danger: #fb7185;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 28px 20px;
+      text-align: center;
+      background: linear-gradient(135deg, #172033, #0f172a);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 5vw, 3.3rem);
+    }
+
+    header p {
+      margin: 0 auto;
+      max-width: 760px;
+      color: var(--muted);
+    }
+
+    .container {
+      width: min(1100px, 94%);
+      margin: 24px auto 60px;
+    }
+
+    .status {
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--warning);
+      font-weight: bold;
+    }
+
+    .lesson-picker {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    button, select {
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 15px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    select {
+      min-width: 260px;
+      background: white;
+      color: #111827;
+    }
+
+    button {
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+    }
+
+    button.secondary {
+      background: var(--panel-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #4c0519;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+    }
+
+    .objective {
+      color: var(--muted);
+    }
+
+    .example {
+      padding: 14px;
+      border-radius: 10px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+      font-family: Consolas, Monaco, monospace;
+      overflow-x: auto;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 320px;
+      resize: vertical;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #020617;
+      color: #e2e8f0;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 15px;
+      line-height: 1.5;
+      tab-size: 4;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .output {
+      min-height: 150px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #020617;
+      border: 1px solid var(--border);
+      color: #d1fae5;
+      white-space: pre-wrap;
+      font-family: Consolas, Monaco, monospace;
+      overflow-x: auto;
+    }
+
+    .hint {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-left: 4px solid var(--warning);
+      background: #29240d;
+      color: #fef9c3;
+      border-radius: 6px;
+    }
+
+    .checklist {
+      padding-left: 20px;
+    }
+
+    .checklist li {
+      margin: 8px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Python Script Practice Lab</h1>
+    <p>
+      Learn Python by reading a short lesson, writing code, running it in your
+      browser, and checking the result.
+    </p>
+  </header>
+
+  <main class="container">
+    <div id="status" class="status">Loading Python environment...</div>
+
+    <div class="lesson-picker">
+      <select id="lessonSelect" aria-label="Choose a Python lesson"></select>
+      <button class="secondary" onclick="loadLesson()">Load Lesson</button>
+    </div>
+
+    <section class="grid">
+      <article class="card">
+        <h2 id="lessonTitle"></h2>
+        <p id="lessonObjective" class="objective"></p>
+
+        <h3>Instructions</h3>
+        <div id="lessonInstructions"></div>
+
+        <h3>Example</h3>
+        <pre id="lessonExample" class="example"></pre>
+
+        <button class="secondary" onclick="toggleHint()">Show or Hide Hint</button>
+        <div id="lessonHint" class="hint"></div>
+
+        <h3>Success Checklist</h3>
+        <ul id="lessonChecklist" class="checklist"></ul>
+      </article>
+
+      <article class="card">
+        <h2>Python Editor</h2>
+        <textarea id="codeEditor" spellcheck="false"></textarea>
+
+        <div class="buttons">
+          <button class="success" onclick="runCode()">Run Python</button>
+          <button class="secondary" onclick="resetCode()">Reset Exercise</button>
+          <button class="danger" onclick="clearOutput()">Clear Output</button>
+        </div>
+
+        <h3>Output</h3>
+        <div id="output" class="output">Your results will appear here.</div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Save this file as <strong>python-practice.html</strong> and open it in a
+    modern browser. Internet access is needed to load Python the first time.
+  </footer>
+
+  <script>
+    const lessons = [
+      {
+        title: "1. Printing Text",
+        objective: "Practice using print() to display information.",
+        instructions: `
+          <p>Write a script that prints:</p>
+          <ol>
+            <li>Your name</li>
+            <li>Your career goal</li>
+            <li>A sentence explaining why you want to learn Python</li>
+          </ol>
+        `,
+        example: `print("Hello, world!")\nprint("I am learning Python.")`,
+        starter: `# Print your name\n\n# Print your career goal\n\n# Print why you want to learn Python\n`,
+        hint: `Use print("your text here") on a separate line for each message.`,
+        checklist: [
+          "The script has at least three print() statements.",
+          "Each message appears on a separate line.",
+          "All text is inside quotation marks."
+        ]
+      },
+      {
+        title: "2. Variables",
+        objective: "Store information in variables and display it.",
+        instructions: `
+          <p>Create variables for your name, program of study, and expected graduation year.</p>
+          <p>Then print one complete sentence using those variables.</p>
+        `,
+        example: `name = "Jordan"\nyear = 2028\nprint(name, "plans to graduate in", year)`,
+        starter: `name = ""\nprogram = ""\ngraduation_year = 0\n\n# Print one sentence using all three variables\n`,
+        hint: `You can place several values inside print(), separated by commas.`,
+        checklist: [
+          "Three variables are created.",
+          "The text variables use quotation marks.",
+          "The graduation year is stored as a number.",
+          "The final print statement uses all three variables."
+        ]
+      },
+      {
+        title: "3. User Input",
+        objective: "Ask a user for information with input().",
+        instructions: `
+          <p>Ask the user for their name and favorite cybersecurity topic.</p>
+          <p>Print a personalized response.</p>
+          <p><strong>Note:</strong> Browser input boxes will appear when the script runs.</p>
+        `,
+        example: `name = input("What is your name? ")\nprint("Welcome,", name)`,
+        starter: `name = input("What is your name? ")\ntopic = input("What cybersecurity topic interests you? ")\n\n# Print a personalized response\n`,
+        hint: `Store each input() response in a variable, then use those variables inside print().`,
+        checklist: [
+          "The script asks at least two questions.",
+          "The answers are saved in variables.",
+          "The final message includes both answers."
+        ]
+      },
+      {
+        title: "4. If Statements",
+        objective: "Make a decision based on a condition.",
+        instructions: `
+          <p>Create a variable named <code>password_length</code>.</p>
+          <p>If it is at least 12, print that the password length is strong. Otherwise, print that it should be longer.</p>
+        `,
+        example: `age = 20\nif age >= 18:\n    print("Adult")\nelse:\n    print("Minor")`,
+        starter: `password_length = 8\n\n# Write an if/else statement below\n`,
+        hint: `Use if password_length >= 12: and remember to indent the print statements.`,
+        checklist: [
+          "The script uses if and else.",
+          "The condition checks whether the value is at least 12.",
+          "Indented code appears under both conditions."
+        ]
+      },
+      {
+        title: "5. For Loops",
+        objective: "Repeat an action using a for loop.",
+        instructions: `
+          <p>Create a list containing five cybersecurity skills.</p>
+          <p>Use a for loop to print each skill.</p>
+        `,
+        example: `colors = ["red", "blue", "green"]\nfor color in colors:\n    print(color)`,
+        starter: `skills = ["Python", "Linux", "Networking", "Security+", "Cloud"]\n\n# Write a for loop below\n`,
+        hint: `Use for skill in skills: followed by an indented print(skill).`,
+        checklist: [
+          "The list contains five items.",
+          "A for loop goes through the list.",
+          "Each skill prints on a separate line."
+        ]
+      },
+      {
+        title: "6. Functions",
+        objective: "Create and call a reusable function.",
+        instructions: `
+          <p>Create a function named <code>security_tip</code> that accepts one topic.</p>
+          <p>The function should print a sentence about that topic.</p>
+          <p>Call the function at least twice with different topics.</p>
+        `,
+        example: `def greet(name):\n    print("Hello,", name)\n\ngreet("Taylor")`,
+        starter: `def security_tip(topic):\n    # Add code here\n    pass\n\n# Call the function twice\n`,
+        hint: `Replace pass with print("Study", topic) or a more detailed sentence.`,
+        checklist: [
+          "The function uses def.",
+          "The function has one parameter.",
+          "The function is called at least twice."
+        ]
+      },
+      {
+        title: "7. Lists and Counting",
+        objective: "Work with lists and count matching values.",
+        instructions: `
+          <p>The list contains security alert levels.</p>
+          <p>Count how many alerts are marked high and print the total.</p>
+        `,
+        example: `numbers = [1, 2, 2, 3]\nprint(numbers.count(2))`,
+        starter: `alerts = ["low", "high", "medium", "high", "high", "low"]\n\n# Count and print the number of high alerts\n`,
+        hint: `Lists have a .count() method. Try alerts.count("high").`,
+        checklist: [
+          "The script counts only high alerts.",
+          "The total is saved or printed.",
+          "The expected answer is 3."
+        ]
+      },
+      {
+        title: "8. Mini Security Log Analyzer",
+        objective: "Combine variables, loops, and conditions.",
+        instructions: `
+          <p>Loop through the login attempts.</p>
+          <p>Print an alert for every failed login.</p>
+          <p>Count the failures and print the final total.</p>
+        `,
+        example: `results = ["success", "failed"]\nfor result in results:\n    if result == "failed":\n        print("Alert")`,
+        starter: `login_attempts = ["success", "failed", "failed", "success", "failed"]\nfailed_count = 0\n\n# Loop through the attempts\n# Print "Warning: failed login" for each failure\n# Add 1 to failed_count for each failure\n\n# Print the final failed login total\n`,
+        hint: `Inside the loop, use if attempt == "failed": and increase the counter with failed_count += 1.`,
+        checklist: [
+          "A loop checks every login attempt.",
+          "An if statement identifies failed attempts.",
+          "The counter increases for each failure.",
+          "The final failed login count is 3."
+        ]
+      }
+    ];
+
+    const lessonSelect = document.getElementById("lessonSelect");
+    const editor = document.getElementById("codeEditor");
+    const output = document.getElementById("output");
+    const statusBox = document.getElementById("status");
+    let pyodideReadyPromise;
+
+    lessons.forEach((lesson, index) => {
+      const option = document.createElement("option");
+      option.value = index;
+      option.textContent = lesson.title;
+      lessonSelect.appendChild(option);
+    });
+
+    function loadLesson() {
+      const lesson = lessons[Number(lessonSelect.value)];
+      document.getElementById("lessonTitle").textContent = lesson.title;
+      document.getElementById("lessonObjective").textContent = lesson.objective;
+      document.getElementById("lessonInstructions").innerHTML = lesson.instructions;
+      document.getElementById("lessonExample").textContent = lesson.example;
+      document.getElementById("lessonHint").textContent = lesson.hint;
+      document.getElementById("lessonHint").style.display = "none";
+
+      const checklist = document.getElementById("lessonChecklist");
+      checklist.innerHTML = "";
+      lesson.checklist.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        checklist.appendChild(li);
+      });
+
+      editor.value = lesson.starter;
+      output.textContent = "Your results will appear here.";
+    }
+
+    function resetCode() {
+      const lesson = lessons[Number(lessonSelect.value)];
+      editor.value = lesson.starter;
+    }
+
+    function clearOutput() {
+      output.textContent = "";
+    }
+
+    function toggleHint() {
+      const hint = document.getElementById("lessonHint");
+      hint.style.display = hint.style.display === "block" ? "none" : "block";
+    }
+
+    async function initializePython() {
+      try {
+        const pyodide = await loadPyodide();
+        pyodide.setStdout({
+          batched: text => {
+            output.textContent += text + "\n";
+          }
+        });
+        pyodide.setStderr({
+          batched: text => {
+            output.textContent += text + "\n";
+          }
+        });
+        statusBox.textContent = "Python is ready. Choose a lesson and run your code.";
+        statusBox.style.color = "var(--success)";
+        return pyodide;
+      } catch (error) {
+        statusBox.textContent =
+          "Python could not load. Check your internet connection and refresh the page.";
+        statusBox.style.color = "var(--danger)";
+        throw error;
+      }
+    }
+
+    async function runCode() {
+      output.textContent = "";
+      statusBox.textContent = "Running your Python script...";
+      statusBox.style.color = "var(--warning)";
+
+      try {
+        const pyodide = await pyodideReadyPromise;
+        await pyodide.loadPackagesFromImports(editor.value);
+        const result = await pyodide.runPythonAsync(editor.value);
+
+        if (result !== undefined && result !== null) {
+          output.textContent += String(result) + "\n";
+        }
+
+        if (output.textContent.trim() === "") {
+          output.textContent =
+            "The script ran successfully, but it did not print anything.";
+        }
+
+        statusBox.textContent = "Script finished.";
+        statusBox.style.color = "var(--success)";
+      } catch (error) {
+        output.textContent += "ERROR:\n" + error;
+        statusBox.textContent = "Your script has an error. Read the message below and try again.";
+        statusBox.style.color = "var(--danger)";
+      }
+    }
+
+    editor.addEventListener("keydown", event => {
+      if (event.key === "Tab") {
+        event.preventDefault();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        editor.value =
+          editor.value.substring(0, start) +
+          "    " +
+          editor.value.substring(end);
+        editor.selectionStart = editor.selectionEnd = start + 4;
+      }
+    });
+
+    loadLesson();
+    pyodideReadyPromise = initializePython();
+  </script>
+</body>
+</html>
